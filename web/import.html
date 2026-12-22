@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声台 · 手机录音</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#192f29;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1060px;margin:auto;padding:25px 25px 100px}
+header,section,.row,.tools,.seg{display:flex;gap:12px;align-items:center}
+header,.row{justify-content:space-between}h1{font-size:25px}h2{font-size:18px;margin:8px 0}a{color:#146250;text-underline-offset:4px}section,article{border:1px solid #dfe4db;background:white;padding:18px 25px;border-radius:12px;margin-bottom:18px}
+img{width:158px;image-rendering:pixelated}p{margin:6px 0;color:#52645c;font-size:14px}
+button,select,input{font:inherit;padding:8px 11px;border-radius:6px;border:1px solid #d7dfd9;background:#fff;color:inherit;max-width:100%}
+select{min-width:180px}
+button{cursor:pointer}button:hover{background:#e2eee6}button:disabled{opacity:.45;cursor:default}
+.main{background:#146250;color:white;border:1px solid #146250}.main:hover{background:#104e40}
+.tools{flex-wrap:wrap;margin:14px 0}.seg{gap:8px;border-bottom:1px solid #edf0eb;padding:11px 0}.seg span{flex:1}.seg input{width:93px;font-size:14px;padding:6px}
+.seg button{padding:6px 8px;font-size:13px}.seg small{font-family:monospace;color:#647a6b}.sel{background:#f0f6ed}.bad{color:#ad472a}.ok{color:#146250}#status,#message{font-size:15px}
+audio{width:100%;height:38px;margin-top:8px}.bar{background:white;position:sticky;top:0;padding:12px 0}.row label{font-size:14px}#file{width:min(385px,100%)}
+@media(max-width:860px){.row,section,.seg{flex-wrap:wrap}.seg span{flex-basis:70%}section,article{padding:16px}}
+</style></head>
+<body><main>
+<header><h1>声台　手机录音</h1><a href="/" target="_blank">电脑查看提词稿 ↗</a></header>
+<section><img src="/qr" alt="iPad 浏览提词稿二维码"><div><h2>iPad 扫码看稿，iPhone 用语音备忘录录音</h2>
+<p>电脑和 iPad 接入同一网络。左边的码只打开文字，不会显示你的录音。</p>
+<p>第一组只录六句，命名为 00。每句之间停 2～3 秒，读错就停一下，重读整句。</p>
+<p>录完后保留原始 M4A，传到这台电脑。每组用一个文件，不要截掉首尾。</p>
+<a href="__LINK__" target="_blank">__LINK__</a></div></section>
+<article><h2>选择这一组的原始录音</h2>
+<div class="tools"><label>提词组　<select id="part"></select></label><label>分句停顿　<select id="gap"><option value="1.15">1.15 秒</option><option value="0.75">0.75 秒</option><option value="1.55">1.55 秒</option><option value="1.9">1.9 秒</option></select></label></div>
+<div class="tools"><input id="file" type="file" accept="audio/*,.m4a,.caf,.mp4"><select id="folder" aria-label="手机录音文件夹"></select><button id="reload">刷新</button><button class="main" id="process">分析分句</button></div>
+<p>可直接选择电脑文件，或从 data / 手机录音 目录载入。所有处理都在电脑本机完成。</p>
+<p id="message" role="status"></p></article>
+<article id="review" hidden>
+<div class="bar">
+<div class="row"><b id="report"></b><div><button id="undo">撤销</button> <button id="reset">恢复初次分段</button></div></div>
+<audio controls id="audio"></audio>
+<p>按顺序试听，核对每段和左侧文字。读了两遍就剔除多的一段，分错了可以合并，或将播放头移到停顿处再点「拆开」。起止时间单位为秒。</p>
+</div>
+<div id="segments"></div>
+<p id="status" role="status"></p>
+<div class="row"><label><input type="checkbox" id="reviewed"> 我已核对文字、语气和顺序，确认保存到这组</label><button class="main" id="save" disabled>保存到录音室</button></div>
+<p>只补齐缺录项，不会覆盖已有录音或修改原文件。切换分组或关闭页面会丢弃尚未保存的分段调整。</p>
+</article>
+</main>
+<script>
+const $=id=>document.getElementById(id),audio=$('audio')
+let parts=[],saved=[],cuts=[],undo=[],orig=[],index,token,active=-1,duration=0,pending=false,finished=false
+function msg(text,bad=false,id='message'){$(id).textContent=text;$(id).className=bad?'bad':'ok'}
+async function get(path,body){
+ const r=await fetch(path,body===undefined?{}:{method:'POST',body})
+ if(!r.ok)throw Error(await r.text())
+ return r.json()
+}
+async function list(){
+ const data=await get('/plan')
+ parts=data.parts;saved=data.saved
+ const selected=$('part').value
+ $('part').replaceChildren()
+ parts.forEach((p,i)=>$('part').add(new Option(p.code+'　'+p.title+'　'+p.lines.filter(l=>saved.includes(l.key)).length+'/'+p.lines.length,i)))
+ $('part').value=selected||'0'
+ const prior=$('folder').value
+ $('folder').replaceChildren(new Option('从手机录音目录选择',''))
+ for(const f of data.files)$('folder').add(new Option(f,f))
+ if(data.files.includes(prior))$('folder').value=prior
+}
+function stop(){audio.pause();active=-1}
+function clear(){
+ stop();token=null;finished=false;undo=[];audio.removeAttribute('src');audio.load()
+ $('review').hidden=true;$('reviewed').checked=false;msg('');msg('',false,'status')
+}
+function detect(s){
+ const m=s.match(/^(\d\d)(?!\d)/)
+ if(m&&parts[Number(m[1])])$('part').value=Number(m[1])
+}
+$('file').onchange=()=>{clear();$('folder').value='';detect($('file').files[0]?.name||'')}
+$('folder').onchange=()=>{clear();$('file').value='';detect($('folder').value)}
+$('part').onchange=clear
+$('reload').onclick=()=>list().catch(e=>msg(e.message,true))
+function lock(on){
+ pending=on
+ for(const k of ['process','file','folder','part','gap','reload','undo','reset','reviewed'])$(k).disabled=on
+ $('segments').inert=on
+ check()
+}
+$('process').onclick=async()=>{
+ const name=$('folder').value, file=$('file').files[0]
+ if(!name&&!file)return msg('请先选一个录音文件。',true)
+ clear();index=Number($('part').value)
+ lock(true);msg('正在转换录音、寻找句间停顿…')
+ try{
+  const params=new URLSearchParams({name,gap:$('gap').value})
+  const r=await get('/process?'+params,file||'')
+  token=r.token;duration=r.duration;cuts=r.cuts;orig=JSON.stringify(cuts)
+  if(!cuts.length)throw Error('未检测到有效片段。请检查原录音。')
+  audio.src='/audio?token='+token
+  $('review').hidden=false;draw()
+  msg('原录音 '+duration.toFixed(1)+' 秒。请试听核对，未保存任何训练文件。')
+ }catch(e){msg(e.message,true)}finally{lock(false)}
+}
+function check(){
+ const count=parts[index]?.lines.length||0
+ const bad=cuts.some(([a,b],i)=>!Number.isFinite(a+b)||a<0||b>duration+.0001||a<(cuts[i-1]?.[1]||0)||b-a<.3||b-a>15)
+ $('save').disabled=finished||pending||bad||count!==cuts.length||!$('reviewed').checked
+ if(!pending)$('undo').disabled=undo.length===0
+ if(!token)return
+ const delta=cuts.length-count
+ msg(parts[index].code+' · '+parts[index].title+'　'+cuts.length+' 段 / '+count+' 句'+(delta>0?'　多了 '+delta+' 段':delta<0?'　少了 '+(-delta)+' 段':bad?'　请检查起止时间':''),bad||delta!==0,'report')
+}
+function edit(change){
+ if(pending||finished)return
+ stop();undo.push(JSON.stringify(cuts));change()
+ $('reviewed').checked=false;msg('',false,'status');draw()
+}
+$('reviewed').onchange=check
+$('undo').onclick=()=>{if(undo.length&&!finished){stop();cuts=JSON.parse(undo.pop());$('reviewed').checked=false;draw()}}
+$('reset').onclick=()=>edit(()=>{cuts=JSON.parse(orig)})
+function draw(){
+ const parent=$('segments')
+ parent.replaceChildren()
+ cuts.forEach(([a,b],i)=>{
+  const row=document.createElement('div');row.className='seg'
+  parent.append(row)
+  const line=parts[index].lines[i]
+  const add=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;row.append(el);return el}
+  const btn=(title,fn)=>{const el=add('button',title);el.onclick=fn;return el}
+  add('small',String(i+1).padStart(2,'0'))
+  const text=add('span',line?(line.kind==='tts'?line.style+'　':'')+line.text+(saved.includes(line.key)?'（已录，将跳过）':''):'多出的片段')
+  if(!line||a<0||b-a<.3||b-a>15||a<(cuts[i-1]?.[1]||0))text.className='bad'
+  btn('试听',()=>{
+   stop();for(const n of parent.children)n.classList.remove('sel')
+   row.classList.add('sel');audio.currentTime=a;active=i;audio.play().catch(e=>msg(e.message,true,'status'))
+  })
+  for(const [j,t] of [a,b].entries()){
+   const field=add('input','');field.type='number';field.step='.01';field.min=0;field.value=t.toFixed(3)
+   field.setAttribute('aria-label',j?'终点':'起点')
+   field.onchange=()=>{if(Number.isFinite(field.valueAsNumber))edit(()=>cuts[i][j]=field.valueAsNumber);else draw()}
+  }
+  btn('拆开',()=>{
+   const v=Number(audio.currentTime.toFixed(3))
+   if(v-a<.3||b-v<.3)return alert('请先将播放器定位到这一段中间的停顿处。')
+   edit(()=>cuts.splice(i,1,[a,v],[v,b]))
+  })
+  btn('合下句',()=>edit(()=>cuts.splice(i,2,[a,cuts[i+1][1]]))).disabled=i+1===cuts.length
+  btn('剔除',()=>edit(()=>cuts.splice(i,1)))
+ })
+ check()
+}
+setInterval(()=>{if(active>=0&&!audio.paused&&audio.currentTime>=cuts[active][1])stop()},35)
+$('save').onclick=async()=>{
+ if(pending||finished)return
+ lock(true);stop()
+ try{
+  const r=await get('/commit',JSON.stringify({index,cuts,token,reviewed:$('reviewed').checked}))
+  finished=true
+  msg('已保存 '+r.saved+' 句，跳过 '+r.skipped+' 句。回到录音室后刷新查看。',false,'status')
+  await list()
+ }catch(e){msg(e.message,true,'status')}finally{lock(false)}
+}
+lock(true)
+list().catch(e=>msg(e.message,true)).finally(()=>lock(false))
+</script></body></html>

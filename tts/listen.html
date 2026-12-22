@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语音听测</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f3;color:#272820;margin:0;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:630px;margin:3vh auto;padding:22px}h1{font-size:26px;margin:0 0 8px}p{margin:0 0 12px;color:#605f58;font-size:14px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px}
+audio{width:100%;height:42px;display:block;margin-bottom:12px}section{border-block:1px solid #dbdcd5;padding:16px 0;margin:20px 0}
+fieldset{border:0;margin:20px 0 0;padding:0}legend{padding:0 0 6px}small{color:#5c6055}
+div{display:flex;gap:8px}label{flex:1;position:relative}
+input{opacity:0;position:absolute;inset:0;cursor:pointer}span,button{border:1px solid #d3d5cc;background:white;padding:8px 12px;border-radius:6px;display:block;text-align:center}
+input:focus-visible+span{outline:2px solid #056542}input:checked+span,button[type=submit]{background:#17553f;color:white;border-color:#17553f}
+button{cursor:pointer;font:inherit}button:disabled{opacity:.4;cursor:default}#msg{margin-top:14px}
+</style>
+<main>
+<header><h1>语音听测</h1><output id="count"></output></header>
+<p>先听一遍参照录音，记住说话人的音色。再逐条听样本，根据第一印象评分。可以反复播放。</p>
+<small>参照录音</small>
+<audio id="ref" src="audio/reference.wav" controls></audio>
+<form>
+<section>
+<small id="label"></small>
+<audio id="clip" controls></audio>
+<fieldset><legend>自然度　<small>1 很生硬，5 很自然</small></legend><div id="natural"></div></fieldset>
+<fieldset><legend>与参照录音的音色相似度　<small>1 差异很大，5 非常像</small></legend><div id="similar"></div></fieldset>
+<fieldset><legend>更接近哪种语气？</legend><div id="style"></div></fieldset>
+</section>
+<footer><button id="prev" type="button">上一条</button><button id="next" type="submit">下一条</button></footer>
+<p id="msg" role="status"></p>
+</form>
+</main>
+<script>
+const n=__TOTAL__,survey='__ID__', $=id=>document.getElementById(id),form=document.querySelector('form')
+const entries=[],heard=new Set()
+let i=0,heardRef=false
+for(const name of ['natural','similar','style']){
+ for(const v of name==='style'?['自然','轻快','提醒']:[1,2,3,4,5]){
+  const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span')
+  input.type='radio';input.name=name;input.value=v;input.required=true;span.textContent=v
+  label.append(input,span);$(name).append(label)
+ }
+}
+function go(index){
+ i=index;form.reset()
+ const id=String(i+1).padStart(2,'0')
+ $('clip').src='audio/'+id+'.wav'
+ $('label').textContent='待评样本 '+id
+ $('count').textContent=(i+1)+' / '+n
+ $('next').textContent=i===n-1?'下载评分':'下一条'
+ $('prev').disabled=i===0
+ $('msg').textContent=''
+ if(entries[i])for(const name of ['natural','similar','style']) form.elements[name].value=entries[i][name]
+}
+$('ref').onplay=()=>$('clip').pause()
+$('clip').onplay=()=>$('ref').pause()
+$('ref').onended=()=>{heardRef=true}
+$('clip').onended=()=>heard.add(i)
+$('prev').onclick=()=>go(i-1)
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(!heardRef||!heard.has(i)){
+  $('msg').textContent=heardRef?'请先听完当前样本。':'请先听完参照录音。'
+  return
+ }
+ entries[i]={sample:String(i+1).padStart(2,'0'),...Object.fromEntries(new FormData(form))}
+ if(i<n-1){go(i+1);return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({survey,entries},null,2)],{type:'application/json'}))
+ a.download='ratings-'+survey+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ $('msg').textContent='请保留下载的评分文件。刷新页面可开始新一轮听测。'
+}
+go(0)
+</script>
+</html>

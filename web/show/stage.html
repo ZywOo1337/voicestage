@@ -1,0 +1,84 @@
+<div class="deck-viewport">
+<div class="deck-stage" id="stage">
+<!-- 01 / opening -->
+<section class="slide active dark" data-title="声音的诞生">
+  <canvas class="art" width="1920" height="1080" id="silk"></canvas>
+  <div class="opening rise"><h1 data-edit="brand">声境</h1><p data-edit="opening">每个人，都有独一无二的声音。</p></div>
+  <div class="centerline low intro" id="credit">数字语音处理　 /　 项目作者</div>
+</section>
+<!-- 02 / one sample in two domains -->
+<section class="slide paper" data-title="看见声音">
+  <div class="head rise"><h2 data-edit="signal">看见声音。</h2><p id="sample"></p></div>
+  <div class="choices" id="views"><button data-go="view" data-v="0">波形</button><button data-go="view" data-v="1">频谱</button><button data-go="view" data-v="2">声谱图</button></div>
+  <canvas width="1620" height="430" class="figure" id="signal"></canvas>
+  <div class="readout"><span id="axis"></span><span id="point"></span></div>
+  <div class="actions"><button data-go="record" class="primary local record">录一段声音</button><button class="outline local" data-go="listen">听原声</button><button class="textbtn local" data-go="sample">恢复示例</button></div>
+</section>
+<!-- 03 / controlled experiment -->
+<section class="slide dark" data-title="噪声识别">
+  <div class="head rise"><h2 data-edit="noise">噪声里，还听得清吗？</h2><p id="noiseSource"></p></div>
+  <div class="noiseControl"><span>信噪比</span><output id="db"></output><input type="range" id="snr" min="-10" max="20" step="1" aria-label="信噪比"></div>
+  <canvas id="noisy" width="1620" height="206"></canvas>
+  <div class="pair rise delay"><div><label>Whisper Tiny　/　基础模型</label><b id="before"></b></div><div><label>Whisper Tiny　/　强噪声微调</label><b id="after"></b></div></div>
+  <div class="actions"><button class="primary local" data-go="test">重新识别</button><button class="outline local" data-go="listen">听加噪后</button><span id="compare"></span></div>
+</section>
+<!-- 04 / training log -->
+<section class="slide paper" data-title="学习我的声音">
+  <div class="head rise"><h2 data-edit="learning">学习我的声音。</h2><p id="base"></p></div>
+  <div class="stats rise delay"><div><strong id="count"></strong><span>本人录音片段</span></div><div><strong id="params"></strong><span>可训练参数</span></div><div><strong id="epochs"></strong><span>轮微调</span></div></div>
+  <canvas id="loss" width="1630" height="306"></canvas>
+  <div class="legend"><span>训练损失</span><span>验证损失</span><b id="best"></b></div>
+</section>
+<!-- 05 / speech synthesis -->
+<section class="slide dark" data-title="现场合成">
+  <div class="centerline question rise" data-edit="question">我的声音，能说出没录过的话吗？</div>
+  <div id="quote" class="rise delay"></div>
+  <canvas id="output" width="1560" height="188"></canvas>
+  <div class="centerline trace" id="trace"></div>
+  <form id="phrase" class="local">
+    <input id="line" type="text" maxlength="36" placeholder="现场出一句新话，最多 36 字" aria-label="插播文字" autocomplete="off">
+    <select id="tone" aria-label="语气"><option>自然</option><option>轻快</option><option>提醒</option></select>
+    <button id="say" class="primary">合成并播放</button>
+  </form>
+</section>
+<!-- 06 / finale -->
+<section class="slide dark" data-title="三端联动">
+  <canvas class="art" id="halo" width="1920" height="1080"></canvas>
+  <div class="ending rise"><p id="endMode">VoiceStage</p><h2 data-edit="finale">谢谢聆听。</h2><span id="endClock"></span></div>
+  <div id="links"></div>
+  <div class="actions local"><button class="outline" data-go="timer">开始计时</button><button class="outline" data-go="reset">重置计时</button><button class="textbtn" data-go="first">回到开场</button></div>
+</section>
+<div id="curtain" hidden><p id="curtainText"></p><button class="outline" data-go="resume">继续展示</button></div>
+<div class="brand"><svg viewBox="0 0 54 48" stroke-linecap="round"><path stroke="#41d5ff" d="M4 21v6"/><path stroke="#4cbaff" d="M12 14v20"/><path stroke="#759aff" d="M20 9v30"/><path stroke="#9791ff" d="M28 3v42"/><path stroke="#ad83ff" d="M36 13v22"/><path stroke="#ce92ff" d="M44 16v16"/><path stroke="#eca8ff" d="M52 21v6"/></svg>VoiceStage</div>
+<div id="top"><span id="index"></span><span id="topic"></span></div>
+<div id="dock" class="local"></div>
+<div id="nav"><button data-go="prev" aria-label="上一幕"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div id="steps"></div><button data-go="next" aria-label="下一幕"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div id="info" aria-live="polite"></div>
+<div id="tools" class="local">
+  <button data-go="link" title="设备连接与投屏"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span id="castName">投屏</span></button>
+  <button data-go="full" aria-label="全屏" title="全屏 F"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg></button>
+  <button data-go="help" title="演示指南" aria-label="演示指南"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .45-1 1.1-1 1.8M12 17h.01"/></svg></button>
+  <a href="/#home" aria-label="返回首页" title="返回声境首页"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3z"/></svg></a>
+</div>
+<div id="micBar" class="local"><button data-go="mic" id="speak"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>说指令</span></button><button class="record" data-go="record" title="采集声音用于后续实验">录音取样</button></div>
+<div id="foot"><button class="local" id="comment" data-go="comment"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg><span id="commentLabel">听讲解</span></button></div>
+<span id="counter"></span>
+<div id="modelState" class="local">正在加载模型</div>
+</div></div>
+<dialog id="pairBox">
+ <button data-go="pairClose" class="close" aria-label="关闭">×</button><h3>连接演示设备</h3>
+ <p>用 iPad 展示六幕课件，iPhone 负责调节噪声、出题与计时。</p>
+ <div class="pairRow">iPad　展示屏 <span id="padState">等待连接</span></div>
+ <div class="pairRow">iPhone　遥控器 <span id="phoneState">等待连接</span></div>
+ <p id="pairHint">在项目目录打开「公网配对.cmd」，用两台设备分别扫码。连接后点下方按钮开始。</p>
+ <button id="nativePair" data-go="nativePair" hidden>开启临时公网配对</button>
+ <button id="cast" data-go="cast" disabled>开始投屏</button>
+</dialog>
+<dialog id="help">
+ <button data-go="help" class="close" aria-label="关闭">×</button><h3>声境 · 演示指南</h3>
+ <p><b>翻页</b>　方向键、轻扫或下方圆点跳转。F 切换全屏，E 在电脑上编辑标题，修改仅保存在当前浏览器。</p>
+ <p><b>说指令</b>　按空格开始，再按一次结束。试试“开始展示”“下一页”“展示波形”“展示频谱”“查询剩余时间”和“结束展示”。</p>
+ <p><b>录音取样</b>　单独采集一句话，建议说“下一页”。第二幕可拖动取样位置，第三幕用同一段加噪语音测试两个模型。第五幕可编辑文字并现场合成。</p>
+ <p><b>双端</b>　点底部“投屏”，通过公网配对连接手机和平板。手机能调信噪比和出题，电脑确认后播出。停止投屏后恢复原课件。</p>
+ <p id="ready"></p>
+</dialog>

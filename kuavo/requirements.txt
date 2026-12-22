@@ -1,0 +1,6 @@
+sherpa-onnx==2.0.4
+sounddevice==0.5.6
+soundfile
+numpy
+scipy
+requests

@@ -1,0 +1,4 @@
+-r requirements.txt
+pypinyin==0.55.0
+rapidfuzz==4.0.1
+sherpa-onnx==2.0.4

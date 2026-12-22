@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>声台 · 朗读稿</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182e29;--green:#11614e;--muted:#61746b;--size:clamp(21px,3.1vw,32px)}
+body{font:16px/1.55 -apple-system,"Microsoft YaHei",sans-serif;color:var(--ink);background:#f8f8f3;margin:0}
+main,nav{width:min(980px,92%);margin:auto}
+header,nav,aside,.tools,section button{display:flex;align-items:center;gap:12px}
+header,footer{background:#fff;position:sticky;z-index:1}
+header{top:0;padding:13px max(4vw,calc(50% - 490px));border-bottom:1px solid #dde5de}
+header b{font-size:19px;white-space:nowrap}
+button,select{font:inherit;border:1px solid #d4dfd8;border-radius:8px;background:white;padding:9px 16px;color:var(--green);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42}
+select{margin-left:auto;min-width:0;max-width:53%}
+.tools{gap:4px}.tools button{padding:9px 12px}
+h1{font-size:clamp(22px,3vw,30px);margin:0}
+aside{margin:24px 0 4px;justify-content:space-between}
+#filename{font:600 15px monospace;color:var(--green)}
+p{color:var(--muted);margin:6px 0;font-size:15px}
+section{margin:20px 0 24px;border-top:1px solid #d9e0da}
+section button{border:none;border-bottom:1px solid #d9e0da;border-radius:0;color:inherit;text-align:left;width:100%;background:transparent;padding:clamp(13px,2vh,23px) 8px;gap:18px}
+section button:focus-visible{outline:2px solid var(--green)}
+section button.done{color:#7f8d82}
+section button.current{background:#e7f1e8}
+small{font:15px monospace;color:#657b70}
+em{font-size:15px;min-width:3em;font-style:normal;color:#336a59}
+em[data-tone="轻快"]{color:#a65a20}em[data-tone="提醒"]{color:#615198}
+span.line{font-size:var(--size);letter-spacing:.025em;font-weight:500;text-wrap:pretty}
+footer{bottom:0;border-top:1px solid #d9e0da;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+nav{justify-content:space-between}nav span{font-size:14px;color:var(--muted)}#next{background:var(--green);color:white}
+#reset{border:0;background:none;padding:5px;font-size:14px}
+#paper{display:none}
+@media(max-width:600px){header b{font-size:16px}header{gap:5px}button,select,.tools button{font-size:14px;padding:9px 8px}section button{gap:8px;padding:16px 3px;flex-wrap:wrap}section span{width:100%}p{font-size:14px}nav{gap:5px}nav span{font-size:12px}#filename{font-size:13px}}
+@media print{header,footer,main{display:none}#paper{display:block}article{break-before:page}article:first-child{break-before:auto}article p{color:black;font-size:14pt;break-inside:avoid}}
+</style></head>
+<body><header><b>声台 · 朗读稿</b><select id="group" aria-label="录音分组"></select><div class="tools"><button id="minus" aria-label="缩小字号">A−</button><button id="plus" aria-label="放大字号">A+</button></div></header>
+<main><aside><h1 id="title"></h1><span id="filename"></span></aside>
+<p id="note"></p><p>只读正文，句间停 2～3 秒。读错就停一下，重读整句。每组选一个新录音。</p>
+<section id="lines"></section></main>
+<footer><nav><button id="prev">上一组</button><span id="progress"></span><button id="reset">从头读</button><button id="next">下一组</button></nav></footer>
+<div id="paper"></div>
+<script>
+const groups=__SCRIPT_DATA__, $=id=>document.getElementById(id)
+const num=n=>String(n).padStart(2,'0')
+function get(k){try{return Number(localStorage.getItem('reading-'+k))||0}catch{return 0}}
+function set(k,v){try{localStorage.setItem('reading-'+k,v)}catch{}}
+let i=/^#\d{2}$/.test(location.hash)?Number(location.hash.slice(1)):get('current')
+if(!groups[i])i=0
+function size(n){n=Math.min(48,Math.max(18,n));document.documentElement.style.setProperty('--size',n+'px');set('size',n)}
+if(get('size'))size(get('size'))
+$('plus').onclick=()=>size((get('size')||parseFloat(getComputedStyle(document.querySelector('.line')).fontSize))+3)
+$('minus').onclick=()=>size((get('size')||parseFloat(getComputedStyle(document.querySelector('.line')).fontSize))-3)
+function mark(n,scroll){
+ const items=[...$('lines').children]
+ items.forEach((b,k)=>{b.className=k<n?'done':k===n?'current':'';b.querySelector('small').textContent=k<n?'✓':num(k+1)})
+ set('p'+i,n)
+ $('progress').textContent=n+' / '+items.length+' 已读'
+ if(scroll&&items[n])items[n].scrollIntoView({block:'center',behavior:'smooth'})
+}
+function show(index){
+ if(!groups[index])return
+ i=index;const g=groups[i];set('current',i)
+ $('group').value=String(i);$('title').textContent=g.title
+ $('note').textContent=g.note
+ $('filename').textContent='文件 '+g.code+' · '+g.lines.length+' 句'
+ $('prev').disabled=i===0;$('next').disabled=i===groups.length-1
+ $('lines').replaceChildren()
+ g.lines.forEach((r,k)=>{
+  const btn=document.createElement('button')
+  btn.innerHTML='<small></small><em></em><span class="line"></span>'
+  const style=r.kind==='asr'?'指令':r.style
+  btn.querySelector('em').textContent=style
+  btn.querySelector('em').dataset.tone=style
+  btn.querySelector('span').textContent=r.text
+  btn.onclick=()=>mark(btn.classList.contains('done')?k:k+1,true)
+  $('lines').append(btn)
+ })
+ const n=get('p'+i)
+ mark(n,false);window.scrollTo(0,0)
+ if(n>2&&n<g.lines.length)$('lines').children[n].scrollIntoView({block:'center'})
+}
+groups.forEach((g,j)=>{
+ $('group').add(new Option(g.code+'　'+g.title+'　'+g.lines.length+'句',j))
+ const article=document.createElement('article')
+ const h=document.createElement('h2');h.textContent=g.code+'　'+g.title;article.append(h)
+ g.lines.forEach((r,k)=>{let p=document.createElement('p');p.textContent=num(k+1)+'　'+(r.kind==='asr'?'指令':r.style)+'　'+r.text;article.append(p)})
+ $('paper').append(article)
+})
+$('group').onchange=e=>show(Number(e.target.value))
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1)
+$('reset').onclick=()=>{mark(0,false);scrollTo(0,0)}
+show(i)
+</script></body></html>
