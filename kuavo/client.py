@@ -87,7 +87,7 @@ def remote(host,op,confirm,address=""):
         from ipaddress import IPv4Address,IPv4Network
         try:
             ip=IPv4Address(address)
-            if host!=HOSTS[0] or not any(ip in IPv4Network(net) for net in ("192.0.2.10/8","192.0.2.10/12","192.0.2.10/16")):
+            if host!=HOSTS[0] or not any(ip in IPv4Network(net) for net in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")):
                 raise ValueError
         except ValueError:return dict(ok=False,message="请填写下位机在热点中的局域网 IPv4 地址，或留空。")
         options=["-oHostName="+str(ip),"-oHostKeyAlias="+HOSTS[0]]

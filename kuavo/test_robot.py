@@ -410,13 +410,13 @@ class ControllerTests(unittest.TestCase):
             ssh.assert_not_called()
     @patch("client.subprocess.run",return_value=Box(returncode=255,stderr=b"Connection timed out"))
     def test_hotspot(self,ssh):
-        for address in ("127.0.0.1","192.0.2.10 extra","1.1.1.1","::1","-p 2"):
+        for address in ("127.0.0.1","192.168.50.123 extra","1.1.1.1","::1","-p 2"):
             self.assertFalse(client.remote(client.HOSTS[0],"status",False,address)["ok"])
         ssh.assert_not_called()
-        client.run(dict(mode="real",host=client.HOSTS[0],op="inspect",address="192.0.2.10"))
+        client.run(dict(mode="real",host=client.HOSTS[0],op="inspect",address="192.168.50.123"))
         ssh.assert_called_once()
         argv=ssh.call_args.args[0]
-        self.assertIn("-oHostName=192.0.2.10",argv)
+        self.assertIn("-oHostName=192.168.50.123",argv)
         self.assertIn("-oHostKeyAlias=kuavo-hand-lower",argv)
         self.assertIn("-oStrictHostKeyChecking=yes",argv)
     def test_inventory(self):

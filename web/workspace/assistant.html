@@ -1,0 +1,8 @@
+<article class="surface assistant">
+ <div class="partHead"><h2>设备助手</h2><label><input type="checkbox" id="pcVoice" checked> 用我的音色回复</label></div>
+ <div class="pcDevices"><div><b>本机</b><span id="pcStatus">浏览器模式</span></div><div><b>iPhone</b><span id="pcPhone">未连接</span></div><div><b>iPad</b><span id="pcPad">未连接</span></div></div>
+ <form id="pcForm"><input id="pcInput" autocomplete="off" maxlength="60" placeholder="输入指令，如「准备三分钟演讲」" aria-label="助手指令"><button type="button" class="goBtn" id="pcMic" disabled data-icon="mic">说话</button><button class="goBtn" id="pcGo">执行</button></form>
+ <div class="pcShort"><button>打开记事本</button><button>打开计算器</button><button>打开课程报告</button><button>准备三分钟演讲</button><button>开始展示</button><button>结束展示</button><button id="pcAll">全部口令</button></div>
+ <div id="pcReply" role="status">桌面版支持本机控制。手机和平板需先配对。</div>
+</article>
+<dialog id="pcMenu"><div class="partHead"><h2>选择口令</h2><button class="softLink" id="pcClose">关闭</button></div><p>点击填入，按回车执行。桌面版使用 Windows 离线中文识别，点击说话后只听一句。课堂控制仍使用个人微调模型。</p><div id="pcList"></div></dialog>

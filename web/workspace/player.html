@@ -1,0 +1,28 @@
+</div></main>
+<div id="transport" hidden>
+ <div class="transportName"><i data-icon="wave"></i><div><b id="songName"></b><small id="songMeta"></small></div></div>
+ <button id="toggleSound" aria-label="暂停" data-icon="pause"></button>
+ <time id="playhead">0:00</time><input type="range" min="0" max="1000" value="0" step="1" id="scrub" aria-label="播放进度"><time id="duration">0:00</time>
+ <button id="volumeButton" title="静音" aria-label="静音" data-icon="volume"></button><input type="range" min="0" max="100" value="100" id="gain" aria-label="音量">
+ <a id="exportSound" download="声境.wav" aria-label="下载 WAV" title="下载 WAV" data-icon="download"></a>
+ <button id="dismissSound" aria-label="关闭播放器" data-icon="close"></button>
+</div>
+<dialog id="guideBook" class="sheet">
+ <div class="partHead"><h2>使用帮助</h2><button class="close" aria-label="关闭">×</button></div>
+ <h3>先试试自己的声音</h3><p>在首页输入最多 36 个字，选择语气后点击“生成语音”。按 Ctrl + Enter 也能生成。语音合成页可以选取本人的录音，比较同一句话的原声和合成效果。</p>
+ <h3>录制和管理音频</h3><p>录音室用于采集指令和音色样本。音频库可以按文本、语气和编号检索，点击播放或下载。桌面版和浏览器版的合成记录分别保存在各自的本地存储中。</p>
+ <h3>控制手机和平板</h3><p>在设备连接中选择公网配对。也可以在课堂控制中选择“本机预演”，不连接设备就能练习。课堂控制与录音室中按空格开始或停止录音。</p>
+ <h3>进入答辩演示</h3><p>左侧选择“答辩演示”。按 F 全屏，方向键翻页，R 取样，空格说指令。移动鼠标显示控制栏，点右下角的主页图标返回首页。</p>
+</dialog>
+<dialog id="engines" class="sheet">
+ <div class="partHead"><h2>本地引擎</h2><button class="close" aria-label="关闭">×</button></div>
+ <h3>指令识别</h3><p id="asrEngine"></p>
+ <h3>语音合成</h3><p id="ttsEngine"></p>
+ <h3>本地存储</h3><p>原始录音和模型保存在本机。投屏时会向配对的设备同步字幕、图形和控制状态。</p>
+ <div class="pairActions"><button class="miniBtn" id="engineTrain">训练详情</button><button class="miniBtn" id="engineSettings">声音设置</button></div>
+</dialog>
+<dialog id="webPair" class="sheet">
+ <div class="partHead"><h2>公网配对</h2><button class="close" aria-label="关闭">×</button></div>
+ <p>请先双击项目目录的「公网配对.cmd」。二维码出现后，手机和平板分别扫码即可。</p>
+ <a class="miniBtn" href="http://127.0.0.1:8770/" target="_blank" rel="noopener">已启动，查看配对页 ↗</a>
+</dialog>

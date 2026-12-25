@@ -1,0 +1,92 @@
+<aside class="rail" id="rail">
+ <div class="identity"><svg class="brandmark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="logoPaint" x2=".94" y2="1"><stop stop-color="#407cf8"/><stop offset="1" stop-color="#6446ed"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#logoPaint)"/><path d="M8 18v5m4.8-10v13m4.8-18v23m4.8-17v13m4.8-16v17m4.8-11v6" stroke="white" stroke-width="2.65" stroke-linecap="round"/></svg><span>声境</span><span class="latin">VoiceStage</span></div>
+ <nav aria-label="工作区导航">
+  <div class="railGroup">工作区</div>
+  <button id="homeTab" class="active" data-icon="home">首页</button>
+  <button id="synthTab" data-icon="wave">语音合成</button>
+  <button id="studioTab" data-icon="mic">录音室</button>
+  <button id="libraryTab" data-icon="library">音频库</button>
+  <div class="railGroup">课堂</div>
+  <button id="stageTab" data-icon="sliders">课堂控制</button>
+  <button id="devicesTab" data-icon="devices">设备连接</button>
+  <a class="showLink" href="/show.html" data-icon="show">答辩演示<i data-icon="external"></i></a>
+  <div class="railGroup">管理</div>
+  <button id="recordsTab" data-icon="history">运行记录</button>
+  <button id="settings" data-icon="gear">声音设置</button>
+ </nav>
+ <div class="railFoot">
+  <button id="localProfile" title="查看个人音色训练记录"><span class="userGlyph">声</span><span><b>项目作者</b><small>本地工作区</small></span><i data-icon="chev"></i></button>
+ </div>
+</aside>
+<button id="railMask" hidden aria-label="收起侧栏"></button>
+<main class="wrap appBody">
+<div class="appTop"><button id="toggleRail" aria-label="切换侧栏" title="切换侧栏" data-icon="sidebar"></button><div class="topTitle" id="topTitle">首页</div><div class="topRight">
+ <button id="health" title="查看模型信息"><i></i><span id="healthLabel">正在连接本机</span></button>
+ <button class="deviceLink" data-view="devices" data-icon="devices" title="管理设备"><span id="onlineCount">0/2 已连接</span></button>
+ <button id="manual" data-icon="question" title="使用帮助" aria-label="使用帮助"></button>
+</div></div>
+<div class="inside">
+<div id="offline" role="alert" hidden>与本地服务的连接已断开，请重新启动声境。<button class="plain small" id="retry">重新连接</button></div>
+<section id="home">
+ @assistant.html@
+ <div class="homeGrid">
+  <article class="composer surface">
+   <div class="partHead"><h2>快速合成</h2><button class="softLink" data-view="synth">语音合成<i data-icon="arrow"></i></button></div>
+   <div id="homeCompose"></div>
+  </article>
+  <article class="voicePrint">
+   <canvas class="flowArt" width="1060" height="840" aria-hidden="true"></canvas>
+   <div class="partHead"><h2>我的音色</h2><button class="glassBtn" id="voiceInfo" title="查看微调记录">训练详情<i data-icon="chev"></i></button></div>
+   <div class="voiceBottom"><div><b id="voiceName">个人音色</b><p id="profileSummary">正在读取模型信息</p></div><button id="hearVoice" aria-label="试听合成音色" title="现场合成一句示例并试听" data-icon="play"></button></div>
+  </article>
+ </div>
+ <div class="partHead midTitle"><h2>常用工具</h2></div>
+ <div class="quickGrid">
+  <button class="quick" data-view="studio"><i data-icon="mic"></i><span><b>录音室</b><small>采集与复听</small></span><i data-icon="chev"></i></button>
+  <button class="quick mint" data-view="stage"><i data-icon="sliders"></i><span><b>课堂控制</b><small>语音指令与预演</small></span><i data-icon="chev"></i></button>
+  <button class="quick gold" data-view="devices"><i data-icon="devices"></i><span><b>设备连接</b><small>配对手机和平板</small></span><i data-icon="chev"></i></button>
+  <a class="quick iris showLink" href="/show.html"><i data-icon="show"></i><span><b>答辩演示</b><small>六幕互动展示</small></span><i data-icon="external"></i></a>
+ </div>
+ <div class="partHead midTitle"><h2 id="recentHeading">最近音频</h2><button data-view="library" class="softLink">全部音频<i data-icon="arrow"></i></button></div>
+ <article class="surface soundRows" id="recents"><p class="empty">正在读取音频…</p></article>
+</section>
+<section id="synth" hidden>
+ <div class="synthGrid">
+  <article class="composer surface">
+   <div class="partHead"><h2>合成文本</h2><button class="softLink" id="useClock" data-icon="clock">插入当前时间</button></div>
+   <div id="fullCompose"></div>
+  </article>
+  <article class="surface voiceSettings">
+   <div class="partHead"><h2>音色设置</h2><button class="softLink" id="learnMore">训练详情<i data-icon="chev"></i></button></div>
+   <div class="sampleIdentity"><i data-icon="wave"></i><div><b id="ownTitle">本人音色</b><p id="ownModel"></p></div></div>
+   <dl><dt>训练片段</dt><dd id="ownCount">—</dd><dt>训练时长</dt><dd id="ownDuration">—</dd><dt>模型权重</dt><dd id="ownEpoch">—</dd></dl>
+   <button class="miniBtn" id="getPair" data-icon="compare">用我的录音做同句对比</button>
+  </article>
+ </div>
+ <div class="partHead midTitle"><h2>合成结果</h2><button class="softLink" id="resetCompare" hidden>退出同句对比</button></div>
+ <article class="surface soundRows" id="results"></article>
+ <p class="libNote" id="traceNote"></p>
+ <div class="partHead midTitle" id="previousTitle"><h2>最近合成</h2><button class="softLink" id="allGenerated">查看全部<i data-icon="arrow"></i></button></div>
+ <article class="surface soundRows" id="generatedRows"></article>
+</section>
+<section id="library" hidden>
+ <div class="libTools"><div id="libTabs"><button data-filter="all" class="selected">全部</button><button data-filter="generated">合成音频</button><button data-filter="tts">本人录音</button><button data-filter="asr">指令录音</button></div>
+ <label class="searchBox"><i data-icon="search"></i><input id="findClip" type="search" autocomplete="off" placeholder="搜索文本、语气或编号" aria-label="搜索音频"></label></div>
+ <article class="surface soundRows" id="allRows"></article>
+ <div class="partHead libBottom"><p id="libTotal"></p><div class="pageBits"><button id="libPrev" aria-label="上一页" data-icon="back"></button><span id="libPage"></span><button id="libNext" aria-label="下一页" data-icon="chev"></button></div></div>
+ <p class="libNote" id="storageHint">在本机保存最近 30 条合成音频。需要长期保留的声音，请下载 WAV 文件。</p>
+</section>
+<section id="devices" hidden>
+ <article class="surface pairBanner">
+  <div><h2>跨网配对</h2><p>手机和平板可以使用不同的网络。配对页会为两台设备分别生成临时二维码。</p></div>
+  <button id="launchPair" data-icon="qr" class="goBtn">打开公网配对</button>
+ </article>
+ <div class="hardware">
+  <article class="surface" id="hwpad"><div class="partHead"><h2>iPad</h2><span class="deviceBadge">未连接</span></div><div class="hardwareArt"><div><canvas width="570" height="320" class="flowArt"></canvas></div></div><b>课件展示</b><p>同步翻页、信号图和合成字幕</p></article>
+  <article class="surface" id="hwphone"><div class="partHead"><h2>iPhone</h2><span class="deviceBadge">未连接</span></div><div class="hardwareArt"><div><span id="deviceClock">03:00</span></div></div><b>计时与互动</b><p>调整信噪比、提交短句和控制计时</p></article>
+ </div>
+ <article class="surface instructions"><h2>连接步骤</h2>
+  <ol><li>打开公网配对，等待两个二维码出现。请勿分享二维码或配对链接。</li><li>用 iPad 和 iPhone 分别扫码，在 Safari 中打开并保持前台运行。</li><li>上方显示已连接后，进入课堂控制，或在答辩演示底部点“投屏”。结束时在配对页关闭公网连接。</li></ol>
+  <div class="pairActions"><button class="miniBtn" data-view="stage">课堂控制</button><a class="showLink miniBtn" href="/show.html">答辩演示<i data-icon="external"></i></a></div>
+ </article>
+</section>
